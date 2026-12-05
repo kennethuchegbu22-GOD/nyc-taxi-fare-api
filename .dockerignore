@@ -1,0 +1,10 @@
+.git
+__pycache__/
+*.pyc
+.venv/
+tests/
+*.ipynb
+*.zip
+*.csv
+kaggle.json
+.env
