@@ -4,16 +4,18 @@ A small Flask API that predicts the fare of a New York City yellow-cab ride from
 pickup and dropoff coordinates and passenger count. The model is an XGBoost regressor trained on the
 Kaggle *New York City Taxi Fare Prediction* data (rides from 2009 to June 2015).
 
-**Live demo:** `https://<your-service>.onrender.com` (free tier: the first request after a quiet
-period can take a minute while the service wakes up)
+**Live demo:** https://nyc-taxi-fare-api.onrender.com (free tier: the first request after a quiet
+period can take a minute while the service wakes up). Open
+[`/health`](https://nyc-taxi-fare-api.onrender.com/health) to check the service, or
+[`/schema`](https://nyc-taxi-fare-api.onrender.com/schema) to see what it expects.
 
 The full analysis, cleaning, feature engineering and model comparison are in the notebook:
-`<link to your notebook>`.
+[training notebook](https://github.com/kennethuchegbu22-GOD/Kahunda/blob/main/nyc_taxi_fare_prediction.ipynb).
 
 ## Try it
 
 ```bash
-curl -X POST https://<your-service>.onrender.com/predict \
+curl -X POST https://nyc-taxi-fare-api.onrender.com/predict \
   -H "Content-Type: application/json" \
   -d '{"pickup_datetime": "2015-01-27 13:08:24",
        "pickup_longitude": -73.97332, "pickup_latitude": 40.763805,
@@ -21,7 +23,15 @@ curl -X POST https://<your-service>.onrender.com/predict \
        "passenger_count": 1}'
 ```
 
-Response: `{"predicted_fare": <dollars>}`. Send a JSON list of rides (up to 1000) to get
+PowerShell:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri "https://nyc-taxi-fare-api.onrender.com/predict" `
+  -ContentType "application/json" `
+  -Body '{"pickup_datetime":"2015-01-27 13:08:24","pickup_longitude":-73.97332,"pickup_latitude":40.763805,"dropoff_longitude":-73.98143,"dropoff_latitude":40.743835,"passenger_count":1}'
+```
+
+Example response for the ride above: `{"predicted_fare": 10.74}`. Send a JSON list of rides (up to 1000) to get
 `{"predictions": [...]}`. If a pickup time falls outside 2009-2015 the response also carries a `warnings` list.
 
 ## Endpoints
@@ -48,6 +58,13 @@ anything else returns a 400 with an explanation.
 - **Features:** straight-line (haversine) distance, pickup time parts (year, month, day, weekday, hour),
   airport flags and distances for JFK, EWR and LaGuardia, distances to Times Square, the Met and the WTC,
   a street-grid distance estimate, and weekend / night / rush-hour flags
+
+## Deployment check
+
+For a real 2015 ride from Midtown to JFK (actual fare $57.33), the notebook's model predicted $57.22
+and the deployed API returned the same figure. That ride was part of the data the final model was
+trained on, so this confirms the API matches the notebook's model. It is not an accuracy test, and the
+validation RMSE above is the fair measure of accuracy.
 
 ## Deploy on Render
 
