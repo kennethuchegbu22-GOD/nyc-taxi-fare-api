@@ -1,0 +1,5 @@
+flask>=3.0,<4
+gunicorn>=22,<24
+xgboost==3.4.1
+pandas==2.2.3
+numpy==2.4.6
